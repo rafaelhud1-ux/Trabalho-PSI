@@ -1,1 +1,286 @@
-iytythgdxb
+using System;
+
+class Program
+{
+    // Número máximo de alunos permitido
+    const int maxAlunos = 20;
+
+    // Estrutura que representa um aluno
+    struct Aluno
+    {
+        public string nome;
+        public int idade;
+        public double nota1;
+        public double nota2;
+        public double nota3;
+    }
+
+    // Array para guardar os alunos
+    static Aluno[] alunos = new Aluno[maxAlunos];
+    static int total = 0;
+
+    static void Main()
+    {
+        // Chamada do menu principal
+        menu();
+    }
+
+    // ================= MENU PRINCIPAL =================
+    static void menu()
+    {
+        int opcao;
+
+        do
+        {
+            Console.WriteLine("\nMenu Inicial");
+            Console.WriteLine("1 - Adicionar aluno");
+            Console.WriteLine("2 - Mostrar alunos");
+            Console.WriteLine("3 - Alterar notas");
+            Console.WriteLine("4 - Procurar aluno");
+            Console.WriteLine("5 - Estatísticas gerais");
+            Console.WriteLine("6 - Ordenar alunos");
+            Console.WriteLine("0 - Sair");
+            Console.Write("Opção: ");
+
+            opcao = int.Parse(Console.ReadLine());
+
+            switch (opcao)
+            {
+                case 1: addAluno(); break;
+                case 2: listarAlunos(); break;
+                case 3: alterarNotas(); break;
+                case 4: procurarAluno(); break;
+                case 5: relatorioFinal(); break;
+                case 6: menuOrdenar(); break;
+            }
+
+        } while (opcao != 0);
+    }
+
+    // ================= ADICIONAR ALUNO =================
+    static void addAluno()
+    {
+        // Verifica se o array já está cheio
+        if (total >= maxAlunos)
+        {
+            Console.WriteLine("Já não é possível adicionar mais alunos.");
+            return;
+        }
+
+        Aluno a;
+
+        // Nome não pode ser vazio
+        do
+        {
+            Console.Write("Nome: ");
+            a.nome = Console.ReadLine();
+        } while (a.nome == "");
+
+        // Idade válida entre 10 e 20
+        do
+        {
+            Console.Write("Idade (10-20): ");
+            a.idade = int.Parse(Console.ReadLine());
+        } while (a.idade < 10 || a.idade > 20);
+
+        // Leitura das notas
+        a.nota1 = lerNota("Nota 1");
+        a.nota2 = lerNota("Nota 2");
+        a.nota3 = lerNota("Nota 3");
+
+        // Guarda o aluno no array
+        alunos[total] = a;
+        total++;
+    }
+
+    // Função para ler uma nota válida entre 0 e 20
+    static double lerNota(string texto)
+    {
+        double n;
+        do
+        {
+            Console.Write($"{texto} (0-20): ");
+            n = double.Parse(Console.ReadLine());
+        } while (n < 0 || n > 20);
+
+        return n;
+    }
+
+    // ================= LISTAR ALUNOS =================
+    static void listarAlunos()
+    {
+        for (int i = 0; i < total; i++)
+        {
+            Console.WriteLine(
+                $"{alunos[i].nome} | {alunos[i].idade} | " +
+                $"{alunos[i].nota1} {alunos[i].nota2} {alunos[i].nota3}"
+            );
+        }
+    }
+
+    // ================= PROCURAR ALUNO =================
+    static void procurarAluno()
+    {
+        Console.Write("Nome do aluno: ");
+        string nome = Console.ReadLine();
+
+        for (int i = 0; i < total; i++)
+        {
+            if (alunos[i].nome == nome)
+            {
+                Console.WriteLine($"{alunos[i].nome} - Média: {media(i):F2}");
+                return;
+            }
+        }
+
+        Console.WriteLine("Aluno não encontrado.");
+    }
+
+    // ================= ALTERAR NOTAS =================
+    static void alterarNotas()
+    {
+        Console.Write("Nome do aluno: ");
+        string nome = Console.ReadLine();
+
+        for (int i = 0; i < total; i++)
+        {
+            if (alunos[i].nome == nome)
+            {
+                alunos[i].nota1 = lerNota("Nova nota 1");
+                alunos[i].nota2 = lerNota("Nova nota 2");
+                alunos[i].nota3 = lerNota("Nova nota 3");
+                return;
+            }
+        }
+
+        Console.WriteLine("Aluno não encontrado.");
+    }
+
+    // ================= ESTATÍSTICAS =================
+
+    // Calcula a média de um aluno
+    static double media(int i)
+    {
+        return (alunos[i].nota1 + alunos[i].nota2 + alunos[i].nota3) / 3;
+    }
+
+    // Mostra todas as estatísticas num só relatório
+    static void relatorioFinal()
+    {
+        mediaTurma();
+        melhorPiorAluno();
+        maiorMenorNota();
+        contarNotas();
+        percentagemAprovados();
+    }
+
+    // Média geral da turma
+    static void mediaTurma()
+    {
+        double soma = 0;
+
+        for (int i = 0; i < total; i++)
+            soma += media(i);
+
+        Console.WriteLine($"Média da turma: {soma / total:F2}");
+    }
+
+    // Melhor e pior aluno com base na média
+    static void melhorPiorAluno()
+    {
+        int melhor = 0, pior = 0;
+
+        for (int i = 0; i < total; i++)
+        {
+            if (media(i) > media(melhor)) melhor = i;
+            if (media(i) < media(pior)) pior = i;
+        }
+
+        Console.WriteLine($"Melhor aluno: {alunos[melhor].nome}");
+        Console.WriteLine($"Pior aluno: {alunos[pior].nome}");
+    }
+
+    // Maior e menor nota da turma
+    static void maiorMenorNota()
+    {
+        double max = 0, min = 20;
+
+        for (int i = 0; i < total; i++)
+        {
+            double[] notas = { alunos[i].nota1, alunos[i].nota2, alunos[i].nota3 };
+            foreach (double n in notas)
+            {
+                if (n > max) max = n;
+                if (n < min) min = n;
+            }
+        }
+
+        Console.WriteLine($"Maior nota: {max}");
+        Console.WriteLine($"Menor nota: {min}");
+    }
+
+    // Conta notas positivas e negativas
+    static void contarNotas()
+    {
+        int positivas = 0, negativas = 0;
+
+        for (int i = 0; i < total; i++)
+        {
+            double[] notas = { alunos[i].nota1, alunos[i].nota2, alunos[i].nota3 };
+            foreach (double n in notas)
+                if (n >= 10) positivas++;
+                else negativas++;
+        }
+
+        Console.WriteLine($"Positivas: {positivas} | Negativas: {negativas}");
+    }
+
+    // Percentagem de alunos aprovados
+    static void percentagemAprovados()
+    {
+        int aprovados = 0;
+
+        for (int i = 0; i < total; i++)
+            if (media(i) >= 10) aprovados++;
+
+        Console.WriteLine($"Aprovados: {(double)aprovados * 100 / total:F2}%");
+    }
+
+    // ================= ORDENAÇÃO =================
+    static void menuOrdenar()
+    {
+        Console.WriteLine("1 - Ordenar A-Z");
+        Console.WriteLine("2 - Ordenar por média");
+        int op = int.Parse(Console.ReadLine());
+
+        if (op == 1) ordenarAZ();
+        if (op == 2) ordenarPorMedia();
+    }
+
+    // Ordena alunos pelo nome
+    static void ordenarAZ()
+    {
+        for (int i = 0; i < total - 1; i++)
+            for (int j = i + 1; j < total; j++)
+                if (alunos[i].nome.CompareTo(alunos[j].nome) > 0)
+                {
+                    Aluno temp = alunos[i];
+                    alunos[i] = alunos[j];
+                    alunos[j] = temp;
+                }
+    }
+
+    // Ordena alunos pela média (decrescente)
+    static void ordenarPorMedia()
+    {
+        for (int i = 0; i < total - 1; i++)
+            for (int j = i + 1; j < total; j++)
+                if (media(i) < media(j))
+                {
+                    Aluno temp = alunos[i];
+                    alunos[i] = alunos[j];
+                    alunos[j] = temp;
+                }
+    }
+}
+
